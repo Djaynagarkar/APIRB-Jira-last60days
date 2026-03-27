@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Monthly Issues Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+:root {
+  color-scheme: light;
+  --bg: #f3f1ea;
+  --surface: rgba(255, 252, 247, 0.94);
+  --line: rgba(46, 58, 74, 0.12);
+  --text: #1f2933;
+  --muted: #5f6f80;
+  --accent: #0e7490;
+  --accent-deep: #155e75;
+  --accent-soft: rgba(14, 116, 144, 0.12);
+  --green: #2f855a;
+  --green-soft: rgba(47, 133, 90, 0.18);
+  --orange: #dd6b20;
+  --shadow: 0 22px 48px rgba(21, 32, 44, 0.1);
+  --radius-lg: 32px;
+  --radius-md: 24px;
+  --radius-sm: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: "Space Grotesk", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at top left, rgba(14, 116, 144, 0.16), transparent 24%),
+    radial-gradient(circle at 88% 14%, rgba(221, 107, 32, 0.16), transparent 20%),
+    linear-gradient(180deg, #f7f5ef 0%, var(--bg) 100%);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.shell {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 28px 22px 44px;
+}
+
+.hero,
+.panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+}
+
+.hero,
+.panel {
+  padding: 24px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 420px);
+  gap: 20px;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.72rem;
+  font-family: "IBM Plex Mono", monospace;
+  color: var(--muted);
+}
+
+.hero h1,
+.section-heading h2,
+.detail-empty h2,
+.detail-content h2 {
+  margin: 0;
+  line-height: 0.95;
+}
+
+.hero h1 {
+  font-size: clamp(2.4rem, 5vw, 4.8rem);
+  max-width: 12ch;
+}
+
+.section-heading h2,
+.detail-empty h2,
+.detail-content h2 {
+  font-size: clamp(1.35rem, 2vw, 2rem);
+}
+
+.lede,
+.muted,
+.stat-card span,
+.hero-card span,
+.detail-empty p {
+  color: var(--muted);
+}
+
+.lede {
+  margin: 16px 0 0;
+  max-width: 60ch;
+  line-height: 1.7;
+}
+
+.hero-panels {
+  display: grid;
+  gap: 14px;
+}
+
+.hero-card {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.52));
+}
+
+.hero-card-strong {
+  color: #f3fcff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+}
+
+.hero-card-strong .eyebrow,
+.hero-card-strong span {
+  color: rgba(243, 252, 255, 0.82);
+}
+
+.hero-card strong {
+  font-size: clamp(2rem, 4vw, 3.6rem);
+  line-height: 1;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) 360px;
+  gap: 18px;
+  margin-top: 18px;
+  align-items: start;
+}
+
+.sidebar,
+.content {
+  display: grid;
+  gap: 18px;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 18px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.field span,
+.detail-item span,
+th {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.field input,
+.field select {
+  width: 100%;
+  padding: 0.95rem 1rem;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.84);
+  color: var(--text);
+}
+
+.ghost-button {
+  border: none;
+  border-radius: 999px;
+  padding: 0.7rem 1rem;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-weight: 700;
+}
+
+.month-cards,
+.stack-list,
+.status-bars {
+  display: grid;
+  gap: 10px;
+}
+
+.month-card,
+.stack-item,
+.tag-chip {
+  border-radius: 18px;
+  border: 1px solid rgba(31, 41, 51, 0.08);
+  background: rgba(255, 255, 255, 0.76);
+}
+
+.month-card {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 14px 16px;
+  text-align: left;
+}
+
+.month-card.active {
+  border-color: rgba(14, 116, 144, 0.3);
+  background: rgba(14, 116, 144, 0.12);
+}
+
+.month-card span,
+.month-card small {
+  color: var(--muted);
+}
+
+.month-card strong {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.stat-card {
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgba(255, 252, 247, 0.96), rgba(238, 245, 247, 0.86));
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.stat-card strong {
+  display: block;
+  margin: 8px 0 6px;
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  line-height: 1;
+}
+
+.stack-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+}
+
+.stack-item span {
+  min-width: 2.5rem;
+  text-align: right;
+  font-weight: 700;
+}
+
+.trend-chart {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 18px;
+  align-items: end;
+}
+
+.trend-group {
+  padding: 16px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(31, 41, 51, 0.08);
+}
+
+.trend-bars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+  height: 220px;
+}
+
+.trend-bar-wrap {
+  display: grid;
+  gap: 8px;
+  align-items: end;
+  justify-items: center;
+}
+
+.trend-bar {
+  width: 100%;
+  min-height: 10px;
+  border-radius: 18px 18px 8px 8px;
+}
+
+.trend-bar-created {
+  background: linear-gradient(180deg, var(--accent), #38b2ac);
+}
+
+.trend-bar-resolved {
+  background: linear-gradient(180deg, var(--green), #68d391);
+}
+
+.status-row {
+  display: grid;
+  gap: 8px;
+}
+
+.status-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.status-track {
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(14, 116, 144, 0.12);
+  overflow: hidden;
+}
+
+.status-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--orange));
+}
+
+.table-wrap {
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+tbody tr.active,
+tbody tr:hover {
+  background: rgba(14, 116, 144, 0.08);
+}
+
+.row-link {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  color: inherit;
+}
+
+.row-link span {
+  color: var(--muted);
+}
+
+.pill {
+  display: inline-flex;
+  padding: 0.32rem 0.72rem;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-weight: 700;
+}
+
+.detail-panel {
+  min-height: 760px;
+}
+
+.detail-content,
+.detail-empty {
+  position: sticky;
+  top: 22px;
+}
+
+.hidden {
+  display: none;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.detail-item {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(31, 41, 51, 0.08);
+}
+
+.detail-section + .detail-section {
+  margin-top: 20px;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tag-chip {
+  display: inline-flex;
+  padding: 0.5rem 0.8rem;
+}
+
+@media (max-width: 1180px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-panel,
+  .detail-content,
+  .detail-empty {
+    min-height: auto;
+    position: static;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .shell {
+    padding: 18px 14px 28px;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-grid,
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  th:nth-child(3),
+  td:nth-child(3) {
+    display: none;
+  }
+}
+
+</style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Monthly JIRA Dashboard</p>
+          <h1>Track issue flow across the months in your Excel export.</h1>
+          <p class="lede">
+            Review creation trends, closures, backlog shape, status mix, and the ticket list from
+            <strong>Test 1.xlsx</strong> in one browser dashboard.
+          </p>
+        </div>
+
+        <div class="hero-panels">
+          <section class="hero-card hero-card-strong">
+            <p class="eyebrow">Dataset</p>
+            <strong id="hero-total">0</strong>
+            <span id="hero-subtitle">Issues loaded from workbook</span>
+          </section>
+          <section class="hero-card">
+            <p class="eyebrow">Focus</p>
+            <strong id="hero-focus">0</strong>
+            <span id="hero-focus-label">Issues in current slice</span>
+          </section>
+        </div>
+      </header>
+
+      <main class="layout">
+        <aside class="sidebar">
+          <section class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Filters</p>
+                <h2>Refine the month view</h2>
+              </div>
+              <button id="reset-filters" type="button" class="ghost-button">Reset</button>
+            </div>
+
+            <label class="field">
+              <span>Search</span>
+              <input
+                id="search-input"
+                type="search"
+                placeholder="Issue key, assignee, reporter, label"
+              />
+            </label>
+
+            <label class="field">
+              <span>Month</span>
+              <select id="month-filter"></select>
+            </label>
+
+            <label class="field">
+              <span>Status</span>
+              <select id="status-filter"></select>
+            </label>
+
+            <label class="field">
+              <span>Assignee</span>
+              <select id="assignee-filter"></select>
+            </label>
+          </section>
+
+          <section class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Month Cards</p>
+                <h2>Created vs resolved</h2>
+              </div>
+            </div>
+            <div id="month-cards" class="month-cards"></div>
+          </section>
+
+          <section class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Top Owners</p>
+                <h2>Assignment load</h2>
+              </div>
+            </div>
+            <div id="owner-list" class="stack-list"></div>
+          </section>
+        </aside>
+
+        <section class="content">
+          <section id="stats-grid" class="stats-grid"></section>
+
+          <section class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Monthly Trend</p>
+                <h2>Issue creation and closure</h2>
+              </div>
+            </div>
+            <div id="trend-chart" class="trend-chart"></div>
+          </section>
+
+          <section class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Status Mix</p>
+                <h2>Current filtered view</h2>
+              </div>
+            </div>
+            <div id="status-bars" class="status-bars"></div>
+          </section>
+
+          <section class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Issue Inventory</p>
+                <h2>Monthly ticket explorer</h2>
+              </div>
+              <span id="results-count" class="muted"></span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Issue</th>
+                    <th>Status</th>
+                    <th>Assignee</th>
+                    <th>Created</th>
+                    <th>Resolved</th>
+                  </tr>
+                </thead>
+                <tbody id="issue-table"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <aside class="detail-rail">
+          <section class="panel detail-panel">
+            <div id="detail-empty" class="detail-empty">
+              <p class="eyebrow">Inspector</p>
+              <h2>Select an issue</h2>
+              <p class="muted">Issue details, labels, and timeline metadata will appear here.</p>
+            </div>
+
+            <div id="detail-content" class="detail-content hidden"></div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <script>
+window.MONTHLY_ISSUES_DATA = [{"issueKey": "APIRB-2952", "issueId": "8794021", "assignee": "jaberman", "status": "Ready for Work", "reporter": "amui", "priority": "Medium", "dueDate": "2026-04-13T00:00:00", "issueType": "Task", "created": "2026-03-26T16:19:00", "resolved": "", "resolution": "", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Regular-Change"], "createdMonth": "2026-03", "resolvedMonth": ""}, {"issueKey": "APIRB-2951", "issueId": "8791917", "assignee": "siyaoliu", "status": "Ready for Work", "reporter": "ngaude", "priority": "Medium", "dueDate": "2026-04-17T00:00:00", "issueType": "Task", "created": "2026-03-26T12:22:00", "resolved": "", "resolution": "", "labels": ["APIConsistency", "APIFAST", "API-Large-Change", "APIRB-Ready-Check-Pass"], "createdMonth": "2026-03", "resolvedMonth": ""}, {"issueKey": "APIRB-2950", "issueId": "8791392", "assignee": "hjen", "status": "Ready for Work", "reporter": "axasingh", "priority": "Medium", "dueDate": "2026-04-13T00:00:00", "issueType": "Task", "created": "2026-03-26T10:40:00", "resolved": "", "resolution": "", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Regular-Change"], "createdMonth": "2026-03", "resolvedMonth": ""}, {"issueKey": "APIRB-2948", "issueId": "8786649", "assignee": "bagarwal", "status": "Ready for Work", "reporter": "prkogan", "priority": "Medium", "dueDate": "2026-04-10T00:00:00", "issueType": "Task", "created": "2026-03-25T19:52:00", "resolved": "", "resolution": "", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Regular-Change"], "createdMonth": "2026-03", "resolvedMonth": ""}, {"issueKey": "APIRB-2947", "issueId": "8777936", "assignee": "npilli", "status": "Ready for Work", "reporter": "youncho", "priority": "Medium", "dueDate": "2026-04-01T00:00:00", "issueType": "Task", "created": "2026-03-24T18:30:00", "resolved": "", "resolution": "", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-03", "resolvedMonth": ""}, {"issueKey": "APIRB-2946", "issueId": "8774143", "assignee": "pkoraman", "status": "In Progress", "reporter": "rvedire", "priority": "Medium", "dueDate": "2026-04-03T00:00:00", "issueType": "Task", "created": "2026-03-24T06:51:00", "resolved": "", "resolution": "", "labels": ["APIFAST", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-03", "resolvedMonth": ""}, {"issueKey": "APIRB-2945", "issueId": "8773476", "assignee": "rmacidlo", "status": "Done", "reporter": "ataditya", "priority": "Medium", "dueDate": "2026-04-03T00:00:00", "issueType": "Task", "created": "2026-03-24T03:44:00", "resolved": "2026-03-24T17:49:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-REGULAR-CHANGE"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2944", "issueId": "8772875", "assignee": "momuruga", "status": "Done", "reporter": "vimchand", "priority": "Medium", "dueDate": "2026-04-09T00:00:00", "issueType": "Task", "created": "2026-03-24T01:36:00", "resolved": "2026-03-25T20:17:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Regular-Change", "manual-check-required"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2943", "issueId": "8769133", "assignee": "kuaskum", "status": "In Progress", "reporter": "lmadaras", "priority": "Medium", "dueDate": "2026-04-17T00:00:00", "issueType": "Story", "created": "2026-03-23T16:03:00", "resolved": "", "resolution": "", "labels": ["APIFastTrack", "API-Large-Change", "APIRB-Ready-Check-Pass"], "createdMonth": "2026-03", "resolvedMonth": ""}, {"issueKey": "APIRB-2941", "issueId": "8762770", "assignee": "jieyuan", "status": "Done", "reporter": "anishad", "priority": "Medium", "dueDate": "2026-03-23T00:00:00", "issueType": "Initiative", "created": "2026-03-20T18:44:00", "resolved": "2026-03-22T23:11:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change", "GenAI_APIRB"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2940", "issueId": "8759090", "assignee": "dallan", "status": "Ready for Work", "reporter": "vgunredd", "priority": "Medium", "dueDate": "2026-04-15T00:00:00", "issueType": "Task", "created": "2026-03-19T22:38:00", "resolved": "", "resolution": "", "labels": ["APIConsistency", "APIFastTrack", "API-Large-Change", "APIRB-Ready-Check-Pass", "manual-check-required"], "createdMonth": "2026-03", "resolvedMonth": ""}, {"issueKey": "APIRB-2938", "issueId": "8757659", "assignee": "youncho", "status": "Done", "reporter": "psaravag", "priority": "Medium", "dueDate": "2026-03-27T00:00:00", "issueType": "Task", "created": "2026-03-19T19:26:00", "resolved": "2026-03-26T15:13:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2937", "issueId": "8757207", "assignee": "siyaoliu", "status": "Done", "reporter": "xukou", "priority": "High", "dueDate": "2026-04-10T00:00:00", "issueType": "Task", "created": "2026-03-19T18:31:00", "resolved": "2026-03-25T06:16:00", "resolution": "Done", "labels": ["APIConsistency", "APIFAST", "API-Large-Change", "ByPass-APIRB-Ready-Check"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2936", "issueId": "8756876", "assignee": "bhbn", "status": "Done", "reporter": "pgajapag", "priority": "Medium", "dueDate": "2026-03-30T00:00:00", "issueType": "Task", "created": "2026-03-19T18:00:00", "resolved": "2026-03-25T15:59:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2935", "issueId": "8755236", "assignee": "siyaoliu", "status": "Done", "reporter": "ocam", "priority": "Medium", "dueDate": "2026-03-26T00:00:00", "issueType": "Story", "created": "2026-03-19T12:11:00", "resolved": "2026-03-25T04:53:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2934", "issueId": "8753183", "assignee": "gphadke", "status": "In Progress", "reporter": "lobolano", "priority": "Medium", "dueDate": "2026-04-10T00:00:00", "issueType": "Task", "created": "2026-03-18T20:41:00", "resolved": "", "resolution": "", "labels": ["APIConsistency", "APIFastTrack", "API-Large-Change"], "createdMonth": "2026-03", "resolvedMonth": ""}, {"issueKey": "APIRB-2933", "issueId": "8752715", "assignee": "lmadaras", "status": "In Progress", "reporter": "kamao", "priority": "Medium", "dueDate": "2026-05-01T00:00:00", "issueType": "Task", "created": "2026-03-18T19:12:00", "resolved": "", "resolution": "", "labels": ["API-Large-Change", "APIRB-Ready-Check-Pass", "APIRegularTrack", "manual-check-required"], "createdMonth": "2026-03", "resolvedMonth": ""}, {"issueKey": "APIRB-2932", "issueId": "8751892", "assignee": "sanshriv", "status": "Done", "reporter": "houyang", "priority": "Medium", "dueDate": "2026-03-27T00:00:00", "issueType": "Task", "created": "2026-03-18T17:50:00", "resolved": "2026-03-24T13:59:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2931", "issueId": "8748671", "assignee": "jieyuan", "status": "Done", "reporter": "anishad", "priority": "Medium", "dueDate": "2026-03-23T00:00:00", "issueType": "Initiative", "created": "2026-03-18T07:17:00", "resolved": "2026-03-22T23:12:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change", "GenAI_APIRB"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2930", "issueId": "8744233", "assignee": "bhbn", "status": "In Progress", "reporter": "sachigur", "priority": "Medium", "dueDate": "2026-04-03T00:00:00", "issueType": "Task", "created": "2026-03-17T18:08:00", "resolved": "", "resolution": "", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Regular-Change"], "createdMonth": "2026-03", "resolvedMonth": ""}, {"issueKey": "APIRB-2929", "issueId": "8738740", "assignee": "npilli", "status": "Done", "reporter": "jarbrown", "priority": "Medium", "dueDate": "2026-03-24T00:00:00", "issueType": "Task", "created": "2026-03-16T22:42:00", "resolved": "2026-03-23T13:36:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2928", "issueId": "8737450", "assignee": "kuaskum", "status": "Done", "reporter": "youncho", "priority": "Medium", "dueDate": "2026-03-24T00:00:00", "issueType": "Task", "created": "2026-03-16T20:13:00", "resolved": "2026-03-20T14:29:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2927", "issueId": "8735688", "assignee": "hjen", "status": "Done", "reporter": "ikuzevan", "priority": "Medium", "dueDate": "2026-03-27T00:00:00", "issueType": "Design Reviews", "created": "2026-03-16T17:21:00", "resolved": "2026-03-24T15:54:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2926", "issueId": "8731774", "assignee": "jieyuan", "status": "Done", "reporter": "gangg", "priority": "Medium", "dueDate": "2026-04-03T00:00:00", "issueType": "Task", "created": "2026-03-16T06:55:00", "resolved": "2026-03-22T14:04:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Regular-Change"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2925", "issueId": "8729159", "assignee": "bhbn", "status": "Done", "reporter": "kamao", "priority": "Medium", "dueDate": "2026-03-23T00:00:00", "issueType": "Task", "created": "2026-03-14T00:15:00", "resolved": "2026-03-17T22:15:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change", "manual-check-required"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2924", "issueId": "8727945", "assignee": "ajturner", "status": "In Progress", "reporter": "amalav", "priority": "Medium", "dueDate": "2026-03-25T00:00:00", "issueType": "Task", "created": "2026-03-13T18:56:00", "resolved": "", "resolution": "", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-03", "resolvedMonth": ""}, {"issueKey": "APIRB-2923", "issueId": "8724888", "assignee": "pkoraman", "status": "Done", "reporter": "kotkumar", "priority": "Medium", "dueDate": "2026-03-23T00:00:00", "issueType": "Task", "created": "2026-03-13T09:41:00", "resolved": "2026-03-18T15:49:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2922", "issueId": "8724732", "assignee": "kotkumar", "status": "Done", "reporter": "viklnu", "priority": "Medium", "dueDate": "2026-03-23T00:00:00", "issueType": "Task", "created": "2026-03-13T09:11:00", "resolved": "2026-03-20T08:29:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2921", "issueId": "8723456", "assignee": "amvasud", "status": "In Progress", "reporter": "sthiru", "priority": "Highest", "dueDate": "2026-04-14T00:00:00", "issueType": "Task", "created": "2026-03-13T02:16:00", "resolved": "", "resolution": "", "labels": ["APIFastTrack", "API-Large-Change", "APIRB-Ready-Check-Pass", "Bypass-APIRB-Ready-Check-UDX"], "createdMonth": "2026-03", "resolvedMonth": ""}, {"issueKey": "APIRB-2920", "issueId": "8714410", "assignee": "siyaoliu", "status": "Done", "reporter": "kneeragu", "priority": "Medium", "dueDate": "2026-03-23T00:00:00", "issueType": "Task", "created": "2026-03-11T20:35:00", "resolved": "2026-03-17T00:53:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2919", "issueId": "8706425", "assignee": "momuruga", "status": "Done", "reporter": "haprabha", "priority": "Medium", "dueDate": "2026-03-23T00:00:00", "issueType": "Task", "created": "2026-03-10T18:33:00", "resolved": "2026-03-13T15:02:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2918", "issueId": "8705895", "assignee": "kuaskum", "status": "Done", "reporter": "jamroger", "priority": "Medium", "dueDate": "2026-03-20T00:00:00", "issueType": "Task", "created": "2026-03-10T18:15:00", "resolved": "2026-03-16T06:26:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2917", "issueId": "8701340", "assignee": "rlevas", "status": "In Progress", "reporter": "dstratta", "priority": "Highest", "dueDate": "2026-03-27T00:00:00", "issueType": "Task", "created": "2026-03-09T23:14:00", "resolved": "", "resolution": "", "labels": ["APIConsistency", "APIFastTrack", "API-REGULAR-CHANGE", "ByPass-APIRB-Ready-Check"], "createdMonth": "2026-03", "resolvedMonth": ""}, {"issueKey": "APIRB-2916", "issueId": "8701401", "assignee": "npilli", "status": "Done", "reporter": "armahale", "priority": "Medium", "dueDate": "2026-03-17T00:00:00", "issueType": "Task", "created": "2026-03-09T23:06:00", "resolved": "2026-03-16T17:56:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2915", "issueId": "8701013", "assignee": "gphadke", "status": "Done", "reporter": "kkajmera", "priority": "Medium", "dueDate": "2026-03-24T00:00:00", "issueType": "Task", "created": "2026-03-09T22:34:00", "resolved": "2026-03-18T08:36:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2914", "issueId": "8699802", "assignee": "pkoraman", "status": "Done", "reporter": "anirbagh", "priority": "Medium", "dueDate": "2026-03-16T00:00:00", "issueType": "Task", "created": "2026-03-09T19:26:00", "resolved": "2026-03-11T10:18:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2913", "issueId": "8690499", "assignee": "gphadke", "status": "Done", "reporter": "snsuryan", "priority": "High", "dueDate": "2026-03-31T00:00:00", "issueType": "Task", "created": "2026-03-06T20:04:00", "resolved": "2026-03-12T16:18:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "API-Large-Change", "APIRB-Ready-Check-Pass", "manual-check-required"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2911", "issueId": "8683629", "assignee": "hjen", "status": "Done", "reporter": "sthatiko", "priority": "Medium", "dueDate": "2026-03-20T00:00:00", "issueType": "Task", "created": "2026-03-05T18:30:00", "resolved": "2026-03-09T16:35:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Regular-Change"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2910", "issueId": "8678737", "assignee": "ajturner", "status": "Done", "reporter": "cdrummon", "priority": "Medium", "dueDate": "2026-03-13T00:00:00", "issueType": "Task", "created": "2026-03-05T01:02:00", "resolved": "2026-03-12T19:11:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2909", "issueId": "8666974", "assignee": "hjen", "status": "Done", "reporter": "rambridg", "priority": "Medium", "dueDate": "2026-03-13T00:00:00", "issueType": "Task", "created": "2026-03-03T13:52:00", "resolved": "2026-03-04T16:25:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-03", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2908", "issueId": "8662896", "assignee": "jslepick", "status": "In Progress", "reporter": "kejang", "priority": "Highest", "dueDate": "2026-03-18T00:00:00", "issueType": "Task", "created": "2026-03-02T21:42:00", "resolved": "", "resolution": "", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change", "Bypass-APIRB-Ready-Check-UDX", "manual-check-required"], "createdMonth": "2026-03", "resolvedMonth": ""}, {"issueKey": "APIRB-2907", "issueId": "8654516", "assignee": "chanfeng", "status": "Done", "reporter": "kdyck", "priority": "Medium", "dueDate": "2026-03-20T00:00:00", "issueType": "Task", "created": "2026-02-27T21:32:00", "resolved": "2026-03-16T22:05:00", "resolution": "Done", "labels": ["ai-assisted", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Regular-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2906", "issueId": "8650048", "assignee": "ropolise", "status": "Done", "reporter": "sthatiko", "priority": "Medium", "dueDate": "2026-03-10T00:00:00", "issueType": "Task", "created": "2026-02-27T10:33:00", "resolved": "2026-03-03T20:30:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2905", "issueId": "8648998", "assignee": "mricken", "status": "Done", "reporter": "bharasri", "priority": "Highest", "dueDate": "2025-04-07T00:00:00", "issueType": "Task", "created": "2026-02-27T04:34:00", "resolved": "2026-03-18T23:19:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "API-Large-Change", "APIRB-Ready-Check-Pass"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2904", "issueId": "8643280", "assignee": "jieyuan", "status": "Done", "reporter": "vpundir", "priority": "Medium", "dueDate": "2025-03-10T00:00:00", "issueType": "Task", "created": "2026-02-26T14:37:00", "resolved": "2026-03-02T16:39:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2903", "issueId": "8642805", "assignee": "atascon", "status": "Done", "reporter": "pdousa", "priority": "Medium", "dueDate": "2026-03-09T00:00:00", "issueType": "Task", "created": "2026-02-26T11:51:00", "resolved": "2026-03-06T10:09:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change", "ml-application-dependency"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2902", "issueId": "8641869", "assignee": "jslepick", "status": "Done", "reporter": "rohaanan", "priority": "Medium", "dueDate": "2026-03-10T00:00:00", "issueType": "Task", "created": "2026-02-26T05:53:00", "resolved": "2026-03-06T23:41:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2901", "issueId": "8640066", "assignee": "siyaoliu", "status": "Done", "reporter": "blimketk", "priority": "Highest", "dueDate": "2026-03-23T00:00:00", "issueType": "Task", "created": "2026-02-25T23:00:00", "resolved": "2026-03-12T22:20:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "API-Large-Change", "APIRB-Ready-Check-Pass", "Bypass-APIRB-Ready-Check-UDX", "manual-check-required"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2900", "issueId": "8633334", "assignee": "gphadke", "status": "Closed", "reporter": "ssaifudd", "priority": "Medium", "dueDate": "2026-03-19T00:00:00", "issueType": "Task", "created": "2026-02-24T23:12:00", "resolved": "", "resolution": "", "labels": ["APIConsistency", "APIFastTrack", "API-Large-Change", "APIRB-Ready-Check-Pass", "manual-check-required"], "createdMonth": "2026-02", "resolvedMonth": ""}, {"issueKey": "APIRB-2899", "issueId": "8633326", "assignee": "ssaifudd", "status": "Closed", "reporter": "ssaifudd", "priority": "Medium", "dueDate": "", "issueType": "Task", "created": "2026-02-24T23:05:00", "resolved": "", "resolution": "", "labels": ["APIConsistency"], "createdMonth": "2026-02", "resolvedMonth": ""}, {"issueKey": "APIRB-2898", "issueId": "8632793", "assignee": "jieyuan", "status": "Done", "reporter": "siyaoliu", "priority": "Medium", "dueDate": "2026-03-19T00:00:00", "issueType": "Task", "created": "2026-02-24T21:34:00", "resolved": "2026-02-25T18:54:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "API-Large-Change", "APIRB-Ready-Check-Pass"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2897", "issueId": "8628254", "assignee": "dallan", "status": "Done", "reporter": "ashipath", "priority": "Medium", "dueDate": "2026-03-24T00:00:00", "issueType": "Task", "created": "2026-02-24T05:08:00", "resolved": "2026-03-21T01:38:00", "resolution": "Done", "labels": ["AFIFast", "API-Large-Change", "APIRB-Ready-Check-Pass"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2896", "issueId": "8626009", "assignee": "pvkchait", "status": "Ready for Work", "reporter": "alchu", "priority": "Medium", "dueDate": "2026-05-07T00:00:00", "issueType": "Task", "created": "2026-02-23T22:09:00", "resolved": "", "resolution": "", "labels": ["APIConsistency", "API-Large-Change", "APIRB-Ready-Check-Pass", "APIRegularTrack", "manual-check-required"], "createdMonth": "2026-02", "resolvedMonth": ""}, {"issueKey": "APIRB-2895", "issueId": "8625265", "assignee": "lianmche", "status": "Closed", "reporter": "lianmche", "priority": "Medium", "dueDate": "2026-02-12T00:00:00", "issueType": "Task", "created": "2026-02-23T19:49:00", "resolved": "", "resolution": "", "labels": ["APIConsistency"], "createdMonth": "2026-02", "resolvedMonth": ""}, {"issueKey": "APIRB-2894", "issueId": "8623173", "assignee": "pkoraman", "status": "Done", "reporter": "ajclark", "priority": "Medium", "dueDate": "2026-03-09T00:00:00", "issueType": "Task", "created": "2026-02-23T15:38:00", "resolved": "2026-03-04T12:58:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2893", "issueId": "8621420", "assignee": "rlevas", "status": "Done", "reporter": "aperiyan", "priority": "Medium", "dueDate": "2026-03-20T00:00:00", "issueType": "Task", "created": "2026-02-23T05:26:00", "resolved": "2026-03-25T18:44:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "API-Large-Change", "APIRB-Ready-Check-Pass"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2892", "issueId": "8619249", "assignee": "chanfeng", "status": "In Progress", "reporter": "asavale", "priority": "Medium", "dueDate": "2026-03-27T00:00:00", "issueType": "Task", "created": "2026-02-20T21:30:00", "resolved": "", "resolution": "", "labels": ["APIConsistency", "APIFastTrack", "API-Large-Change", "APIRB-Ready-Check-Pass", "manual-check-required"], "createdMonth": "2026-02", "resolvedMonth": ""}, {"issueKey": "APIRB-2891", "issueId": "8614939", "assignee": "chanfeng", "status": "Done", "reporter": "palrao", "priority": "Medium", "dueDate": "2026-03-02T00:00:00", "issueType": "Task", "created": "2026-02-20T06:01:00", "resolved": "2026-03-02T22:35:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2890", "issueId": "8614365", "assignee": "mricken", "status": "Done", "reporter": "kvimal", "priority": "Medium", "dueDate": "2026-03-16T00:00:00", "issueType": "Task", "created": "2026-02-20T03:30:00", "resolved": "2026-02-20T19:07:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Regular-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2889", "issueId": "8614312", "assignee": "srirr", "status": "Done", "reporter": "soumosar", "priority": "Medium", "dueDate": "2026-03-09T00:00:00", "issueType": "Task", "created": "2026-02-20T02:42:00", "resolved": "2026-03-09T03:54:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2888", "issueId": "8614303", "assignee": "ajturner", "status": "Done", "reporter": "arjsridh", "priority": "High", "dueDate": "2026-03-09T00:00:00", "issueType": "Task", "created": "2026-02-20T02:18:00", "resolved": "2026-03-05T16:15:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Regular-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2887", "issueId": "8612397", "assignee": "rlevas", "status": "Done", "reporter": "vsahani", "priority": "Medium", "dueDate": "2026-03-16T00:00:00", "issueType": "Task", "created": "2026-02-19T20:35:00", "resolved": "2026-03-03T20:21:00", "resolution": "Done", "labels": ["APIFastTrack", "API-Large-Change", "APIRB-Ready-Check-Pass", "manual-check-required"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2886", "issueId": "8612346", "assignee": "ksachin", "status": "Done", "reporter": "vsankarg", "priority": "Medium", "dueDate": "2026-03-02T00:00:00", "issueType": "Task", "created": "2026-02-19T19:20:00", "resolved": "2026-03-03T15:51:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2885", "issueId": "8610869", "assignee": "kotkumar", "status": "Done", "reporter": "ziyhuang", "priority": "Medium", "dueDate": "2026-03-13T00:00:00", "issueType": "Task", "created": "2026-02-19T15:56:00", "resolved": "2026-03-06T04:11:00", "resolution": "Done", "labels": ["APIFastTrack", "API-Large-Change", "APIRB-Ready-Check-Pass"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2884", "issueId": "8610765", "assignee": "siyaoliu", "status": "Done", "reporter": "anirbagh", "priority": "Medium", "dueDate": "2026-03-02T00:00:00", "issueType": "Task", "created": "2026-02-19T15:56:00", "resolved": "2026-02-19T20:48:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2882", "issueId": "8602833", "assignee": "youncho", "status": "Blocked", "reporter": "nreshetn", "priority": "Medium", "dueDate": "2026-03-02T00:00:00", "issueType": "Task", "created": "2026-02-18T18:18:00", "resolved": "", "resolution": "", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": ""}, {"issueKey": "APIRB-2881", "issueId": "8602257", "assignee": "pkoraman", "status": "Done", "reporter": "hghazary", "priority": "Medium", "dueDate": "2026-03-03T00:00:00", "issueType": "Task", "created": "2026-02-18T17:28:00", "resolved": "2026-02-24T19:00:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2880", "issueId": "8601799", "assignee": "jaberman", "status": "Done", "reporter": "tandubey", "priority": "Medium", "dueDate": "2026-04-03T00:00:00", "issueType": "Task", "created": "2026-02-18T17:04:00", "resolved": "2026-03-26T18:18:00", "resolution": "Done", "labels": ["APIConsistency", "API-Large-Change", "APIRB-Ready-Check-Pass", "APIRegularTrack"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2879", "issueId": "8600848", "assignee": "rlevas", "status": "Done", "reporter": "ocam", "priority": "Medium", "dueDate": "2026-03-13T00:00:00", "issueType": "Story", "created": "2026-02-18T14:52:00", "resolved": "2026-03-10T16:07:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "API-Large-Change", "APIRB-Ready-Check-Pass"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2877", "issueId": "8599655", "assignee": "dallan", "status": "Done", "reporter": "arsv", "priority": "Medium", "dueDate": "2026-02-27T00:00:00", "issueType": "Task", "created": "2026-02-18T10:54:00", "resolved": "2026-02-25T14:51:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2876", "issueId": "8596952", "assignee": "kotkumar", "status": "Done", "reporter": "mgadi", "priority": "Medium", "dueDate": "2026-02-27T00:00:00", "issueType": "Task", "created": "2026-02-17T21:20:00", "resolved": "2026-02-19T03:42:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2875", "issueId": "8596901", "assignee": "", "status": "Closed", "reporter": "mgadi", "priority": "Medium", "dueDate": "", "issueType": "Initiative", "created": "2026-02-17T20:33:00", "resolved": "2026-02-17T21:21:00", "resolution": "Cancelled", "labels": [], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2874", "issueId": "8596316", "assignee": "siyaoliu", "status": "Done", "reporter": "anqiwang", "priority": "Medium", "dueDate": "2026-02-27T00:00:00", "issueType": "Task", "created": "2026-02-17T19:19:00", "resolved": "2026-02-18T07:12:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2873", "issueId": "8595587", "assignee": "vikpapan", "status": "Done", "reporter": "xuejuzha", "priority": "Highest", "dueDate": "2026-03-13T00:00:00", "issueType": "Task", "created": "2026-02-17T18:05:00", "resolved": "2026-02-25T04:40:00", "resolution": "Done", "labels": ["APIConsistency", "APIRB-Ready-Check-Pass", "APIRegularTrack", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2872", "issueId": "8593361", "assignee": "arsv", "status": "Closed", "reporter": "arsv", "priority": "Medium", "dueDate": "", "issueType": "Task", "created": "2026-02-17T11:40:00", "resolved": "", "resolution": "", "labels": ["APIConsistency"], "createdMonth": "2026-02", "resolvedMonth": ""}, {"issueKey": "APIRB-2871", "issueId": "8593359", "assignee": "arsv", "status": "Closed", "reporter": "arsv", "priority": "Medium", "dueDate": "", "issueType": "Task", "created": "2026-02-17T11:35:00", "resolved": "", "resolution": "", "labels": ["APIConsistency"], "createdMonth": "2026-02", "resolvedMonth": ""}, {"issueKey": "APIRB-2870", "issueId": "8593358", "assignee": "arsv", "status": "Closed", "reporter": "arsv", "priority": "Medium", "dueDate": "", "issueType": "Task", "created": "2026-02-17T11:35:00", "resolved": "", "resolution": "", "labels": [], "createdMonth": "2026-02", "resolvedMonth": ""}, {"issueKey": "APIRB-2869", "issueId": "8593200", "assignee": "siyaoliu", "status": "Done", "reporter": "soumosar", "priority": "Medium", "dueDate": "2026-03-13T00:00:00", "issueType": "Task", "created": "2026-02-17T10:13:00", "resolved": "2026-03-11T16:13:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Regular-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2868", "issueId": "8590383", "assignee": "jieyuan", "status": "Done", "reporter": "pansal", "priority": "Medium", "dueDate": "2026-03-20T00:00:00", "issueType": "Task", "created": "2026-02-16T15:29:00", "resolved": "2026-03-12T16:18:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Regular-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2866", "issueId": "8586717", "assignee": "bhbn", "status": "Done", "reporter": "miranade", "priority": "Medium", "dueDate": "2026-03-03T00:00:00", "issueType": "Task", "created": "2026-02-13T22:14:00", "resolved": "2026-02-24T20:16:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2865", "issueId": "8586212", "assignee": "siyaoliu", "status": "Done", "reporter": "anirbagh", "priority": "Medium", "dueDate": "2026-03-06T00:00:00", "issueType": "Task", "created": "2026-02-13T20:49:00", "resolved": "2026-02-18T07:13:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Regular-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2864", "issueId": "8585754", "assignee": "jslepick", "status": "Done", "reporter": "abaklano", "priority": "Medium", "dueDate": "2026-03-27T00:00:00", "issueType": "Task", "created": "2026-02-13T20:03:00", "resolved": "2026-03-12T15:36:00", "resolution": "Done", "labels": ["API-Large-Change", "APIRB-Ready-Check-Pass", "APIRegularTrack", "manual-check-required"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2863", "issueId": "8585028", "assignee": "pkoraman", "status": "Done", "reporter": "amui", "priority": "Medium", "dueDate": "2026-02-25T00:00:00", "issueType": "Task", "created": "2026-02-13T18:08:00", "resolved": "2026-02-20T17:39:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2862", "issueId": "8582992", "assignee": "srirr", "status": "Done", "reporter": "amui", "priority": "Medium", "dueDate": "2026-03-13T00:00:00", "issueType": "Task", "created": "2026-02-13T15:11:00", "resolved": "2026-02-26T12:23:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Regular-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2861", "issueId": "8582120", "assignee": "kuaskum", "status": "Done", "reporter": "sbothale", "priority": "Medium", "dueDate": "2026-02-27T00:00:00", "issueType": "Task", "created": "2026-02-13T06:13:00", "resolved": "2026-02-23T04:50:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2860", "issueId": "8582001", "assignee": "prgalla", "status": "In Progress", "reporter": "prgalla", "priority": "Medium", "dueDate": "", "issueType": "Task", "created": "2026-02-13T04:40:00", "resolved": "", "resolution": "", "labels": [], "createdMonth": "2026-02", "resolvedMonth": ""}, {"issueKey": "APIRB-2859", "issueId": "8577144", "assignee": "bhbn", "status": "Done", "reporter": "animekku", "priority": "Medium", "dueDate": "2026-02-20T00:00:00", "issueType": "Task", "created": "2026-02-12T13:27:00", "resolved": "2026-02-12T18:24:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2858", "issueId": "8576923", "assignee": "siyaoliu", "status": "Done", "reporter": "shardsil", "priority": "Highest", "dueDate": "2026-02-23T00:00:00", "issueType": "Task", "created": "2026-02-12T11:17:00", "resolved": "2026-02-13T22:45:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change", "manual-check-required"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2857", "issueId": "8575669", "assignee": "rmacidlo", "status": "Done", "reporter": "subrprad", "priority": "Medium", "dueDate": "2026-03-16T00:00:00", "issueType": "Task", "created": "2026-02-12T05:31:00", "resolved": "2026-02-27T13:21:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Regular-Change", "Bypass-APIRB-Ready-Check-UDX", "manual-check-required"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2856", "issueId": "8571154", "assignee": "bhbn", "status": "Done", "reporter": "schikkul", "priority": "Medium", "dueDate": "2026-02-19T00:00:00", "issueType": "Task", "created": "2026-02-11T13:34:00", "resolved": "2026-02-12T18:41:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change", "manual-check-required"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2855", "issueId": "8566571", "assignee": "jieyuan", "status": "Done", "reporter": "jucabral", "priority": "Medium", "dueDate": "2026-02-19T00:00:00", "issueType": "Task", "created": "2026-02-10T20:28:00", "resolved": "2026-02-12T19:32:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2854", "issueId": "8565512", "assignee": "npilli", "status": "Done", "reporter": "aseethep", "priority": "Medium", "dueDate": "2026-04-03T00:00:00", "issueType": "Task", "created": "2026-02-10T18:13:00", "resolved": "2026-03-09T12:48:00", "resolution": "Done", "labels": ["APIConsistency", "API-Large-Change", "APIRB-Ready-Check-Pass", "APIRegularTrack"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2853", "issueId": "8563813", "assignee": "chanfeng", "status": "Done", "reporter": "tuavo", "priority": "Medium", "dueDate": "2026-03-03T00:00:00", "issueType": "Task", "created": "2026-02-10T15:01:00", "resolved": "2026-02-19T20:13:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Regular-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2852", "issueId": "8563462", "assignee": "ropolise", "status": "Done", "reporter": "rsoumik", "priority": "Medium", "dueDate": "2026-03-13T00:00:00", "issueType": "Task", "created": "2026-02-10T13:01:00", "resolved": "2026-03-18T14:37:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Regular-Change", "manual-check-required"], "createdMonth": "2026-02", "resolvedMonth": "2026-03"}, {"issueKey": "APIRB-2851", "issueId": "8560323", "assignee": "jieyuan", "status": "Done", "reporter": "siyaoliu", "priority": "Medium", "dueDate": "2026-02-20T00:00:00", "issueType": "Task", "created": "2026-02-09T22:58:00", "resolved": "2026-02-10T17:32:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2850", "issueId": "8559888", "assignee": "ksachin", "status": "Done", "reporter": "aberista", "priority": "Highest", "dueDate": "2026-02-17T00:00:00", "issueType": "Task", "created": "2026-02-09T21:47:00", "resolved": "2026-02-13T20:38:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2848", "issueId": "8555583", "assignee": "jkozell", "status": "Closed", "reporter": "jkozell", "priority": "Medium", "dueDate": "2025-10-06T00:00:00", "issueType": "Task", "created": "2026-02-09T09:31:00", "resolved": "", "resolution": "", "labels": ["API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": ""}, {"issueKey": "APIRB-2847", "issueId": "8552997", "assignee": "atascon", "status": "Done", "reporter": "rochavan", "priority": "Medium", "dueDate": "2026-02-17T00:00:00", "issueType": "Task", "created": "2026-02-07T01:51:00", "resolved": "2026-02-09T13:54:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2846", "issueId": "8549967", "assignee": "siyaoliu", "status": "Done", "reporter": "rrfeng", "priority": "Medium", "dueDate": "2026-02-16T00:00:00", "issueType": "Task", "created": "2026-02-06T18:10:00", "resolved": "2026-02-06T23:45:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2845", "issueId": "8549449", "assignee": "atascon", "status": "Done", "reporter": "bukamath", "priority": "High", "dueDate": "2026-03-18T00:00:00", "issueType": "Task", "created": "2026-02-06T16:45:00", "resolved": "2026-02-25T15:30:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "API-Large-Change", "APIRB-Ready-Check-Pass"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2843", "issueId": "8545599", "assignee": "jieyuan", "status": "Done", "reporter": "yangyxu", "priority": "Medium", "dueDate": "2026-02-13T00:00:00", "issueType": "Task", "created": "2026-02-05T23:49:00", "resolved": "2026-02-09T18:54:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2842", "issueId": "8542268", "assignee": "vikpapan", "status": "Done", "reporter": "nrpandya", "priority": "Medium", "dueDate": "2026-02-27T00:00:00", "issueType": "Task", "created": "2026-02-05T13:39:00", "resolved": "2026-02-17T06:27:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "API-Large-Change", "APIRB-Ready-Check-Pass"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2841", "issueId": "8541100", "assignee": "srirr", "status": "Done", "reporter": "sussaura", "priority": "Medium", "dueDate": "2026-02-27T00:00:00", "issueType": "Task", "created": "2026-02-05T09:40:00", "resolved": "2026-02-11T10:45:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Regular-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2840", "issueId": "8539422", "assignee": "rlevas", "status": "Done", "reporter": "srirr", "priority": "Medium", "dueDate": "2026-02-16T00:00:00", "issueType": "Task", "created": "2026-02-05T04:29:00", "resolved": "2026-02-17T19:09:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2839", "issueId": "8536303", "assignee": "ajaydube", "status": "Done", "reporter": "asdhiman", "priority": "Medium", "dueDate": "2026-03-03T00:00:00", "issueType": "Task", "created": "2026-02-04T21:25:00", "resolved": "2026-02-28T04:42:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "API-Large-Change", "APIRB-Ready-Check-Pass", "Bypass-APIRB-Ready-Check-UDX", "manual-check-required"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2838", "issueId": "8529452", "assignee": "bhbn", "status": "Done", "reporter": "animekku", "priority": "Medium", "dueDate": "2026-02-16T00:00:00", "issueType": "Task", "created": "2026-02-04T11:58:00", "resolved": "2026-02-10T07:38:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2837", "issueId": "8528785", "assignee": "bhbn", "status": "Done", "reporter": "varathor", "priority": "Medium", "dueDate": "2026-02-16T00:00:00", "issueType": "Task", "created": "2026-02-04T09:06:00", "resolved": "2026-02-06T11:07:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2836", "issueId": "8527400", "assignee": "siyaoliu", "status": "Done", "reporter": "wishe", "priority": "Medium", "dueDate": "2026-02-13T00:00:00", "issueType": "Task", "created": "2026-02-04T01:16:00", "resolved": "2026-02-05T16:30:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2835", "issueId": "8515156", "assignee": "rickbane", "status": "Done", "reporter": "mumuthia", "priority": "Medium", "dueDate": "2026-02-27T00:00:00", "issueType": "Task", "created": "2026-02-02T23:51:00", "resolved": "2026-02-18T05:26:00", "resolution": "Done", "labels": ["APIConsistency", "APIFastTrack", "API-Large-Change", "APIRB-Ready-Check-Pass"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2834", "issueId": "8514250", "assignee": "ajturner", "status": "Done", "reporter": "yunding", "priority": "Medium", "dueDate": "2026-02-11T00:00:00", "issueType": "Task", "created": "2026-02-02T21:45:00", "resolved": "2026-02-03T21:16:00", "resolution": "Done", "labels": ["APIConsistency", "APIRB-Ready-Check-Pass", "APIRegularTrack", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}, {"issueKey": "APIRB-2833", "issueId": "8512228", "assignee": "siyaoliu", "status": "Done", "reporter": "vibhorsr", "priority": "Medium", "dueDate": "2026-02-18T00:00:00", "issueType": "Initiative", "created": "2026-02-02T17:06:00", "resolved": "2026-02-09T19:33:00", "resolution": "Done", "labels": ["APIFastTrack", "APIRB-Ready-Check-Pass", "API-Trivial-Change"], "createdMonth": "2026-02", "resolvedMonth": "2026-02"}];
+
+</script>
+    <script>
+const allIssues = Array.isArray(window.MONTHLY_ISSUES_DATA) ? window.MONTHLY_ISSUES_DATA : [];
+
+const state = {
+  search: "",
+  month: "all",
+  status: "all",
+  assignee: "all",
+  selectedIssueKey: allIssues[0]?.issueKey ?? null,
+};
+
+const elements = {
+  heroTotal: document.querySelector("#hero-total"),
+  heroFocus: document.querySelector("#hero-focus"),
+  statsGrid: document.querySelector("#stats-grid"),
+  monthCards: document.querySelector("#month-cards"),
+  ownerList: document.querySelector("#owner-list"),
+  trendChart: document.querySelector("#trend-chart"),
+  statusBars: document.querySelector("#status-bars"),
+  issueTable: document.querySelector("#issue-table"),
+  resultsCount: document.querySelector("#results-count"),
+  detailEmpty: document.querySelector("#detail-empty"),
+  detailContent: document.querySelector("#detail-content"),
+  searchInput: document.querySelector("#search-input"),
+  monthFilter: document.querySelector("#month-filter"),
+  statusFilter: document.querySelector("#status-filter"),
+  assigneeFilter: document.querySelector("#assignee-filter"),
+  resetFilters: document.querySelector("#reset-filters"),
+};
+
+init();
+
+function init() {
+  populateFilter(elements.monthFilter, collectUnique("createdMonth"), "All months", formatMonthLabel);
+  populateFilter(elements.statusFilter, collectUnique("status"), "All statuses");
+  populateFilter(elements.assigneeFilter, collectUnique("assignee"), "All assignees");
+
+  elements.searchInput.addEventListener("input", (event) => {
+    state.search = event.target.value.trim().toLowerCase();
+    render();
+  });
+
+  elements.monthFilter.addEventListener("change", (event) => {
+    state.month = event.target.value;
+    render();
+  });
+
+  elements.statusFilter.addEventListener("change", (event) => {
+    state.status = event.target.value;
+    render();
+  });
+
+  elements.assigneeFilter.addEventListener("change", (event) => {
+    state.assignee = event.target.value;
+    render();
+  });
+
+  elements.resetFilters.addEventListener("click", () => {
+    state.search = "";
+    state.month = "all";
+    state.status = "all";
+    state.assignee = "all";
+    elements.searchInput.value = "";
+    elements.monthFilter.value = "all";
+    elements.statusFilter.value = "all";
+    elements.assigneeFilter.value = "all";
+    render();
+  });
+
+  render();
+}
+
+function render() {
+  const filtered = getFilteredIssues();
+  syncSelection(filtered);
+  renderHero(filtered);
+  renderStats(filtered);
+  renderMonthCards();
+  renderOwnerList(filtered);
+  renderTrendChart();
+  renderStatusBars(filtered);
+  renderTable(filtered);
+  renderDetail(filtered);
+}
+
+function renderHero(filtered) {
+  elements.heroTotal.textContent = String(allIssues.length);
+  elements.heroFocus.textContent = String(filtered.length);
+}
+
+function renderStats(filtered) {
+  const resolved = filtered.filter((issue) => issue.resolved).length;
+  const open = filtered.length - resolved;
+  const done = filtered.filter((issue) => issue.status === "Done").length;
+  const blocked = filtered.filter((issue) => issue.status === "Blocked").length;
+  const monthCount = new Set(filtered.map((issue) => issue.createdMonth).filter(Boolean)).size;
+  const resolutionRate = filtered.length ? Math.round((resolved / filtered.length) * 100) : 0;
+
+  elements.statsGrid.innerHTML = [
+    statCard("Issues in view", filtered.length, "Current filter result"),
+    statCard("Open issues", open, "Still unresolved"),
+    statCard("Resolved issues", resolved, `${resolutionRate}% of filtered tickets`),
+    statCard("Done status", done, "Tickets marked done"),
+    statCard("Blocked", blocked, "Tickets flagged blocked"),
+    statCard("Months represented", monthCount, "Created month coverage"),
+  ].join("");
+}
+
+function renderMonthCards() {
+  const months = collectUnique("createdMonth");
+  elements.monthCards.innerHTML = months
+    .map((month) => {
+      const created = allIssues.filter((issue) => issue.createdMonth === month).length;
+      const resolved = allIssues.filter((issue) => issue.resolvedMonth === month).length;
+      const active = state.month === month;
+      return `
+        <button class="month-card ${active ? "active" : ""}" type="button" data-month="${month}">
+          <span>${escapeHtml(formatMonthLabel(month))}</span>
+          <strong>${created}</strong>
+          <small>${resolved} resolved</small>
+        </button>
+      `;
+    })
+    .join("");
+
+  elements.monthCards.querySelectorAll("[data-month]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.month = button.dataset.month === state.month ? "all" : button.dataset.month;
+      elements.monthFilter.value = state.month;
+      render();
+    });
+  });
+}
+
+function renderOwnerList(filtered) {
+  renderStackList(elements.ownerList, topEntries(filtered, (issue) => issue.assignee || "Unassigned", 7));
+}
+
+function renderTrendChart() {
+  const months = collectUnique("createdMonth");
+  const max = Math.max(
+    1,
+    ...months.map((month) => allIssues.filter((issue) => issue.createdMonth === month).length),
+    ...months.map((month) => allIssues.filter((issue) => issue.resolvedMonth === month).length)
+  );
+
+  elements.trendChart.innerHTML = months
+    .map((month) => {
+      const created = allIssues.filter((issue) => issue.createdMonth === month).length;
+      const resolved = allIssues.filter((issue) => issue.resolvedMonth === month).length;
+      const createdHeight = Math.max((created / max) * 100, 8);
+      const resolvedHeight = Math.max((resolved / max) * 100, 8);
+
+      return `
+        <article class="trend-group">
+          <div class="trend-bars">
+            <div class="trend-bar-wrap">
+              <div class="trend-bar trend-bar-created" style="height:${createdHeight}%"></div>
+              <span>${created}</span>
+            </div>
+            <div class="trend-bar-wrap">
+              <div class="trend-bar trend-bar-resolved" style="height:${resolvedHeight}%"></div>
+              <span>${resolved}</span>
+            </div>
+          </div>
+          <strong>${escapeHtml(formatMonthLabel(month))}</strong>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+function renderStatusBars(filtered) {
+  const entries = [...countBy(filtered, "status").entries()].sort((a, b) => b[1] - a[1]);
+  const max = entries[0]?.[1] ?? 1;
+
+  elements.statusBars.innerHTML = entries
+    .map(([status, count]) => {
+      const width = Math.max((count / max) * 100, 10);
+      return `
+        <div class="status-row">
+          <div class="status-meta">
+            <strong>${escapeHtml(status || "Unknown")}</strong>
+            <span>${count}</span>
+          </div>
+          <div class="status-track">
+            <div class="status-fill" style="width:${width}%"></div>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function renderTable(filtered) {
+  elements.resultsCount.textContent = `${filtered.length} issue${filtered.length === 1 ? "" : "s"}`;
+
+  elements.issueTable.innerHTML = filtered
+    .sort((a, b) => (b.created || "").localeCompare(a.created || ""))
+    .map(
+      (issue) => `
+        <tr class="${issue.issueKey === state.selectedIssueKey ? "active" : ""}" data-issue-key="${issue.issueKey}">
+          <td>
+            <button class="row-link" type="button" data-issue-key="${issue.issueKey}">
+              <strong>${escapeHtml(issue.issueKey)}</strong>
+              <span>${escapeHtml(issue.priority || "No priority")}</span>
+            </button>
+          </td>
+          <td><span class="pill">${escapeHtml(issue.status || "Unknown")}</span></td>
+          <td>${escapeHtml(issue.assignee || "Unassigned")}</td>
+          <td>${escapeHtml(formatDate(issue.created))}</td>
+          <td>${escapeHtml(formatDate(issue.resolved, "Open"))}</td>
+        </tr>
+      `
+    )
+    .join("");
+
+  elements.issueTable.querySelectorAll("[data-issue-key]").forEach((node) => {
+    node.addEventListener("click", () => {
+      state.selectedIssueKey = node.dataset.issueKey;
+      render();
+    });
+  });
+}
+
+function renderDetail(filtered) {
+  const selected = filtered.find((issue) => issue.issueKey === state.selectedIssueKey);
+
+  if (!selected) {
+    elements.detailEmpty.classList.remove("hidden");
+    elements.detailContent.classList.add("hidden");
+    elements.detailContent.innerHTML = "";
+    return;
+  }
+
+  elements.detailEmpty.classList.add("hidden");
+  elements.detailContent.classList.remove("hidden");
+  elements.detailContent.innerHTML = `
+    <p class="eyebrow">Inspector</p>
+    <h2>${escapeHtml(selected.issueKey)}</h2>
+    <div class="detail-grid">
+      ${detailItem("Status", selected.status || "Unknown")}
+      ${detailItem("Priority", selected.priority || "Unknown")}
+      ${detailItem("Assignee", selected.assignee || "Unassigned")}
+      ${detailItem("Reporter", selected.reporter || "Unknown")}
+      ${detailItem("Created", formatDate(selected.created))}
+      ${detailItem("Resolved", formatDate(selected.resolved, "Open"))}
+      ${detailItem("Due date", formatDate(selected.dueDate, "None"))}
+      ${detailItem("Resolution", selected.resolution || "Unresolved")}
+    </div>
+
+    <section class="detail-section">
+      <p class="eyebrow">Labels</p>
+      <div class="tag-list">
+        ${(selected.labels.length ? selected.labels : ["No labels"]).map(tagChip).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function getFilteredIssues() {
+  return allIssues.filter((issue) => {
+    const matchesSearch =
+      !state.search ||
+      [
+        issue.issueKey,
+        issue.assignee,
+        issue.reporter,
+        issue.priority,
+        issue.status,
+        ...(issue.labels || []),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(state.search);
+
+    const matchesMonth = state.month === "all" || issue.createdMonth === state.month;
+    const matchesStatus = state.status === "all" || issue.status === state.status;
+    const matchesAssignee = state.assignee === "all" || issue.assignee === state.assignee;
+
+    return matchesSearch && matchesMonth && matchesStatus && matchesAssignee;
+  });
+}
+
+function syncSelection(filtered) {
+  if (!filtered.some((issue) => issue.issueKey === state.selectedIssueKey)) {
+    state.selectedIssueKey = filtered[0]?.issueKey ?? null;
+  }
+}
+
+function populateFilter(element, options, allLabel, formatter = (value) => value) {
+  element.innerHTML =
+    `<option value="all">${escapeHtml(allLabel)}</option>` +
+    options
+      .map((option) => `<option value="${escapeAttribute(option)}">${escapeHtml(formatter(option))}</option>`)
+      .join("");
+}
+
+function collectUnique(key) {
+  return [...new Set(allIssues.map((issue) => issue[key]).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b)
+  );
+}
+
+function countBy(items, key) {
+  return items.reduce((map, item) => {
+    const label = item[key] || "Unknown";
+    map.set(label, (map.get(label) ?? 0) + 1);
+    return map;
+  }, new Map());
+}
+
+function topEntries(items, selector, limit = 6) {
+  const map = new Map();
+  items.forEach((item) => {
+    const label = selector(item);
+    map.set(label, (map.get(label) ?? 0) + 1);
+  });
+  return [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit);
+}
+
+function renderStackList(container, entries) {
+  container.innerHTML = entries
+    .map(
+      ([label, count]) => `
+        <div class="stack-item">
+          <div>
+            <strong>${escapeHtml(label)}</strong>
+          </div>
+          <span>${count}</span>
+        </div>
+      `
+    )
+    .join("");
+}
+
+function statCard(label, value, detail) {
+  return `
+    <article class="stat-card">
+      <p class="eyebrow">${escapeHtml(label)}</p>
+      <strong>${escapeHtml(String(value))}</strong>
+      <span>${escapeHtml(detail)}</span>
+    </article>
+  `;
+}
+
+function detailItem(label, value) {
+  return `
+    <div class="detail-item">
+      <span>${escapeHtml(label)}</span>
+      <strong>${escapeHtml(value)}</strong>
+    </div>
+  `;
+}
+
+function tagChip(label) {
+  return `<span class="tag-chip">${escapeHtml(label)}</span>`;
+}
+
+function formatMonthLabel(month) {
+  if (!month) {
+    return "Unknown";
+  }
+  const [year, monthIndex] = month.split("-").map(Number);
+  const date = new Date(year, monthIndex - 1, 1);
+  return date.toLocaleDateString([], { month: "long", year: "numeric" });
+}
+
+function formatDate(value, fallback = "Not set") {
+  if (!value) {
+    return fallback;
+  }
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+  return date.toLocaleDateString([], { year: "numeric", month: "short", day: "numeric" });
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function escapeAttribute(value) {
+  return escapeHtml(value);
+}
+
+</script>
+  </body>
+</html>
